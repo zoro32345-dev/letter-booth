@@ -9,8 +9,8 @@
 <section id="p-in">
   <div class="sheet"><img src="img/s3.webp" alt=""><h1>친구에게 한마디</h1><p class="tip">친구들의 한마디가 모여 한 장의 사진이 돼요.</p>
   <form id="inForm"><label>반 코드<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="예) K7MPX"></label>
-  <div class="pair"><label>내 번호<input id="no" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>비밀번호 (숫자 4개)<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
-  <p class="tip">처음 들어올 때 정한 비밀번호를 다음에도 써요. 잊지 않게 적어 두세요.</p>
+  <div class="pair"><label>내 번호<input id="no" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>비밀 숫자 4개<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
+  <p class="tip">선생님이 준 번호표를 보고 써요.</p><p class="err" id="inErr" role="alert"></p>
   <button class="go">들어가기</button></form>
   <button class="ghost" id="toT">선생님이에요</button></div>
 </section>
@@ -18,26 +18,27 @@
   <div class="wtop"><h1 id="wTitle"></h1><div class="bar"><i id="wBar"></i></div></div>
   <div class="two write2"><div class="side">
     <div class="env"><p>받는 친구</p><b id="toNo"></b><button class="soft" id="skip">다른 친구 먼저</button></div>
-    <p class="tip" id="ask"></p><div class="row" id="asks"></div>
+    <p class="tip" id="ask"></p><div class="row" id="asks"></div><div class="row" id="says"></div>
     <textarea id="body" maxlength="40" rows="2" placeholder="친구에게 하고 싶은 말을 써요"></textarea>
     <p class="tip cnt"><span id="hint">친구 이름이나 전화번호는 쓰지 않아요.</span><span id="len">0/40</span></p>
     <button class="go" id="send">봉투에 넣기</button>
   </div><div class="side"><h2>번호를 눌러 친구를 골라요</h2><div id="nums"></div><h2>내가 쓴 한마디</h2><ul id="mine"></ul></div></div>
 </section>
-<section id="p-open"><div class="sheet"><img src="img/s3.webp" alt="" class="big"><h1 id="gotN"></h1><p class="tip">어떤 말이 왔는지는 사진 속에 숨겨 둘게요. 사진을 찍고 찾아보세요!</p><a class="go" href="./">사진 찍고 열어 보기</a></div></section>
+<section id="p-open"><div class="sheet"><img src="img/s3.webp" alt="" class="big"><h1 id="gotN">너에게 온 한마디가<br>도착했어요!</h1><p class="tip">사진 속에 숨겨 둘게요. 사진을 찍고 찾아보세요!</p><a class="go" href="./">사진 찍고 열어 보기</a></div></section>
 <section id="p-t"><div class="sheet"><h1>선생님 화면</h1>
   <form id="mkForm"><h2>새로 만들기</h2><div class="pair"><label>학생 수<input id="mkN" inputmode="numeric" maxlength="2" value="25"></label><label>선생님 비밀번호 (6글자 이상)<input id="mkP" type="password" maxlength="30" autocomplete="new-password"></label></div><p class="tip">다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 잊으면 찾을 수 없으니 적어 두세요.</p><button class="go">우리 반 만들기</button></form>
   <form id="hsForm"><h2>만든 반 열기</h2><div class="pair"><label>반 코드<input id="hsC" maxlength="5" autocapitalize="characters" autocomplete="off"></label><label>선생님 비밀번호<input id="hsP" type="password" maxlength="30" autocomplete="current-password"></label></div><button class="soft">열기</button></form>
   <button class="ghost" id="toS">학생 화면으로</button></div></section>
 <section id="p-host">
-  <div class="hosttop"><div><p class="tip">반 코드</p><b id="hCode"></b></div><p class="tip" id="hInfo"></p><button class="soft" id="copy">학생 주소 복사</button><button class="soft" id="fresh">새로 고침</button></div>
-  <div class="two hosts"><div class="side"><h2>받은 한마디 수</h2><p class="tip">번호를 누르면 그 친구가 받은 글만 보여요. 노란 칸은 아직 3개가 안 돼요.</p><div id="hNums"></div>
+  <div class="hosttop"><div><p class="tip">반 코드</p><b id="hCode"></b></div><p class="tip" id="hInfo"></p><button class="soft" id="cards">번호표 인쇄</button><button class="soft" id="copy">학생 주소 복사</button><button class="soft" id="fresh">새로 고침</button></div>
+  <div class="two hosts"><div class="side"><h2>받은 한마디 수</h2><p class="tip">번호를 누르면 그 친구가 받은 글만 보여요. 노란 칸은 아직 3개가 안 되고, 빨간 칸은 하나도 없어요.</p><div id="hNums"></div>
     <h2>선생님 한마디</h2><input id="say" maxlength="40" placeholder="예) 한 해 동안 너희 덕분에 행복했어"><button class="soft" id="sayBtn"></button></div>
-  <div class="side"><h2 id="listH"></h2><ul id="hList"></ul></div></div>
+  <div class="side"><div id="pinBox"></div><h2 id="listH"></h2><ul id="hList"></ul></div></div>
   <div class="foot"><button class="ghost" id="wipe">이 반 자료 지우기</button><button class="go" id="deliver"></button></div>
 </section>
 </main>
-<dialog id="dlg"><p></p><div class="row"><button class="ghost" value="no">아니요</button><button class="go" value="yes">네</button></div></dialog>
+<dialog id="dlg"><p></p><div class="row"><button class="ghost" value="no"></button><button class="go" value="yes"></button></div></dialog>
+<div id="sheet"></div>
 <div id="toast" role="status"></div>
 <script type="module" src="class.js"></script>
 </body></html>

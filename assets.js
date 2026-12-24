@@ -1,7 +1,7 @@
 // 소품: at=붙는 곳(b 미간, t 이마 위, n 코, m 입), w=눈 사이 거리의 몇 배, ay=그림에서 붙는 높이, dy=더 내리기
 export const ACCS = {
   'g-star': { t: 'g', n: '별', at: 'b', w: 2.15, ay: .56 }, 'g-heart': { t: 'g', n: '하트', at: 'b', w: 2.0, ay: .42 }, 'g-round': { t: 'g', n: '동글', at: 'b', w: 1.9, ay: .5 },
-  'g-pixel': { t: 'g', n: '픽셀', at: 'b', w: 1.9, ay: .4 }, 'g-rainbow': { t: 'g', n: '무지개', at: 'b', w: 2.0, ay: .45 }, 'g-swim': { t: 'g', n: '물안경', at: 'b', w: 2.0, ay: .5 },
+  'g-pixel': { t: 'g', n: '까만 안경', at: 'b', w: 1.9, ay: .4 }, 'g-rainbow': { t: 'g', n: '무지개', at: 'b', w: 2.0, ay: .45 }, 'g-swim': { t: 'g', n: '물안경', at: 'b', w: 2.0, ay: .5 },
   'h-crown': { t: 'h', n: '왕관', at: 't', w: 1.75, ay: .93 }, 'h-grad': { t: 'h', n: '학사모', at: 't', w: 2.7, ay: .88 }, 'h-party': { t: 'h', n: '고깔', at: 't', w: 1.35, ay: .9 },
   'h-bunny': { t: 'h', n: '토끼', at: 't', w: 2.3, ay: .56 }, 'h-flower': { t: 'h', n: '꽃', at: 't', w: 2.35, ay: .42 }, 'h-cat': { t: 'h', n: '고양이', at: 't', w: 2.45, ay: .34 },
   'h-ribbon': { t: 'h', n: '리본', at: 't', w: 1.5, ay: .68 }, 'h-chick': { t: 'h', n: '병아리', at: 't', w: 2.35, ay: .84 },
