@@ -209,11 +209,10 @@ $('#restart').onclick = () => { Object.assign(S, { shots: [], picks: [], stk: []
 /* 글씨 스티커는 여기서 그린다 */
 function talk(t, col) { const c = mk(420, 250), x = c.getContext('2d'); x.fillStyle = col; x.strokeStyle = '#fffdf7'; x.lineWidth = 16; x.lineJoin = 'round'; x.beginPath(); x.roundRect(14, 14, 392, 176, 60); x.moveTo(110, 185); x.lineTo(100, 236); x.lineTo(175, 188); x.stroke(); x.fill(); x.fillStyle = '#4a3a30'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, t, 'G', 84, 330); x.fillText(t, 210, 106); return c.toDataURL(); }
 // 첫 화면에 필요한 것만 먼저 받아 열고, 나머지는 틀을 고르는 동안 받는다
-await Promise.all([document.fonts.load('40px G', '가'), document.fonts.load('40px N', '가'), ...['img/frame.webp', ...DEMO.map(d => d.src)].map(load)]);
-[['고마워', '#f6d36b'], ['최고야!', '#f6b08e'], ['또 만나', '#b9dbe4'], ['찰칵!', '#fff3cf'], ['우리 반 짱', '#f6b08e'], ['방학이다!', '#b9dbe4']].forEach(([t, c]) => STICKERS.push(talk(t, c)));
+await Promise.all([document.fonts.load('40px N', '가'), ...['img/frame.webp', ...DEMO.map(d => d.src)].map(load)]);
 if (new URLSearchParams(location.search).has('test')) window.T = { S, TH, LAY, compose };
 go(0); document.body.classList.remove('wait');
-rest = Promise.all([...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src), ...STICKERS].map(load)).then(() => {
+rest = Promise.all([document.fonts.load('40px G', '가').catch(() => {}).then(() => { [['고마워', '#f6d36b'], ['최고야!', '#f6b08e'], ['또 만나', '#b9dbe4'], ['찰칵!', '#fff3cf'], ['우리 반 짱', '#f6b08e'], ['방학이다!', '#b9dbe4']].forEach(([t, c]) => STICKERS.push(talk(t, c))); return Promise.all(STICKERS.map(load)); }), ...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src)].map(x => typeof x === 'string' ? load(x) : x)).then(() => {
   for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1);
   for (const k in TH) if (TH[k].img && !pic(TH[k].img)) { delete TH[k]; if (S.theme === k) S.theme = 'paper'; }
   document.body.dataset.ready = 1; if (S.step === 0) setup0(); if (S.step === 1) setupAcc(); if (S.step === 2) prev2();
