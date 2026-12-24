@@ -1,0 +1,43 @@
+import { api, why, box, ASK } from './api.js';
+const $ = s => document.querySelector(s), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
+let tt; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 2800); };
+const show = id => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); $('#out').hidden = !['p-write', 'p-open', 'p-host'].includes(id); scrollTo(0, 0); };
+const ask = t => new Promise(r => { const d = $('#dlg'); d.querySelector('p').textContent = t; d.returnValue = ''; d.showModal(); d.onclick = e => { if (e.target.value) d.close(e.target.value); }; d.onclose = () => r(d.returnValue === 'yes'); });
+const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { return await f(); } finally { b.disabled = false; } };
+
+/* 학생 */
+let me, W; const cred = () => ({ p_code: me.code, p_no: me.no, p_pin: me.pin });
+async function enter(m) { me = m; const r = await api('enter', cred()); if (r.error) { toast(why(r)); if (r.error !== 'net') box.set('me', null); return show('p-in'); }
+  box.set('me', me); if (r.delivered) { const g = await api('mine', cred()); if (g.error) return toast(why(g)); $('#gotN').textContent = g.notes.length ? `한마디 ${g.notes.length}개가 도착했어요!` : '배달이 끝났어요!'; return show('p-open'); }
+  W = { ...r, to: r.todo[0] ?? (me.no === 1 ? 2 : 1) }; show('p-write'); write(); }
+const count = n => W.sent.filter(s => s.to === n).length;
+function write() { const done = new Set(W.sent.map(s => s.to)).size, all = W.students - 1; $('#wTitle').textContent = done === all ? '모든 친구에게 다 썼어요!' : done ? `${done}명에게 썼어요` : `${me.no}번, 누구에게 써 볼까요?`; $('#wBar').style.width = done / all * 100 + '%'; $('#toNo').textContent = `${W.to}번`; $('#skip').hidden = W.todo.length < 2;
+  $('#nums').replaceChildren(...[...Array(W.students)].map((_, i) => i + 1).filter(n => n !== me.no).map(n => { const b = el('button', { textContent: n, className: (count(n) ? 'done ' : '') + (n === W.to ? 'on' : ''), onclick: () => { W.to = n; write(); $('#body').focus(); } }); b.setAttribute('aria-label', `${n}번 친구${count(n) ? ', 썼어요' : ''}`); return b; }));
+  $('#mine').replaceChildren(...(W.sent.length ? [...W.sent].reverse().map(s => el('li', {}, el('b', { textContent: `${s.to}번` }), el('span', { textContent: s.body }), el('button', { textContent: '지우기', onclick: e => busy(e.target, async () => { const r = await api('unsend', { ...cred(), p_id: s.id }); if (r.error) return toast(why(r)); W.sent = W.sent.filter(x => x !== s); if (!count(s.to)) W.todo.push(s.to); write(); }) }))) : [el('p', { className: 'tip', textContent: '아직 없어요. 한 명부터 시작해요.' })])); }
+$('#asks').replaceChildren(...Object.entries(ASK).map(([k, [q, h]]) => el('button', { className: 'soft', textContent: k, onclick: () => { $('#ask').textContent = q; $('#body').placeholder = '예) ' + h; $('#body').focus(); } }))); $('#ask').textContent = '무슨 말을 쓸지 고민되면 눌러 보세요.';
+$('#body').oninput = () => $('#len').textContent = `${$('#body').value.length}/40`;
+$('#skip').onclick = () => { const i = W.todo.indexOf(W.to); if (i >= 0) W.todo.push(W.todo.splice(i, 1)[0]); W.to = W.todo[0]; write(); };
+$('#send').onclick = e => busy(e.currentTarget, async () => { const v = $('#body').value.replace(/\s+/g, ' ').trim(), to = W.to; const r = await api('send', { ...cred(), p_to: to, p_body: v }); if (r.error) { toast(why(r)); if (r.error === 'closed') enter(me); return; }
+  W.sent.push({ id: r.id, to, body: v }); W.todo = W.todo.filter(n => n !== to); $('#body').value = ''; $('#body').oninput(); const E = $('.env'); E.classList.remove('fly'); void E.offsetWidth; E.classList.add('fly'); toast(`${to}번 친구 봉투에 넣었어요`); setTimeout(() => { if (W.todo.length) W.to = W.todo[0]; write(); }, 500); });
+$('#inForm').onsubmit = e => { e.preventDefault(); busy(e.submitter, () => { const code = $('#code').value.trim().toUpperCase(), no = +$('#no').value, pin = $('#pin').value.trim(); if (code.length !== 5) return toast(why({ error: 'code' })); if (!no) return toast(why({ error: 'no' })); if (!/^\d{4}$/.test(pin)) return toast(why({ error: 'pin' })); return enter({ code, no, pin }); }); };
+
+/* 선생님 */
+let H, host, pick = 0; const hc = () => ({ p_code: host.code, p_pass: host.pass });
+async function open(h) { host = h; const r = await api('host', hc()); if (r.error) { toast(why(r)); if (r.error !== 'net') box.set('host', null); if (!H) show('p-t'); return false; } H = r; box.set('host', h); show('p-host'); draw(); return true; }
+async function act(p_act, p_n = null, p_body = null) { const r = await api('host_do', { ...hc(), p_act, p_n, p_body }); if (r.error) { toast(why(r)); return false; } return true; }
+function draw() { const d = new Date(H.expires); $('#hCode').textContent = H.code; $('#hInfo').textContent = `${H.students}명 가운데 ${H.seats.length}명이 들어왔어요. ${d.getMonth() + 1}월 ${d.getDate()}일이 지나면 못 열고 지워져요.`;
+  const got = n => H.notes.filter(x => x.to === n && x.from).length; $('#hNums').replaceChildren(...[...Array(H.students)].map((_, i) => { const n = i + 1, g = got(n); return el('button', { className: (g < 3 ? 'few ' : '') + (pick === n ? 'on' : ''), onclick: () => { pick = pick === n ? 0 : n; draw(); } }, `${n}번`, el('small', { textContent: `${g}개` })); }));
+  $('#sayBtn').textContent = pick ? `${pick}번에게만 넣기` : '모두에게 넣기'; const L = H.notes.filter(x => !pick || x.to === pick); $('#listH').replaceChildren(pick ? `${pick}번이 받은 글 ${L.length}개` : `모든 글 ${L.length}개`); if (pick && H.seats.includes(pick)) $('#listH').append(' ', el('button', { className: 'ghost', textContent: '학생 비밀번호 다시 정하게 하기', onclick: async () => { const n = pick; if (await ask(`${n}번 비밀번호를 지울까요?\n쓴 글은 그대로 있고, 학생이 새 비밀번호로 들어올 수 있어요.`) && await act('reset', n)) { toast('다시 정할 수 있어요'); open(host); } } }));
+  $('#hList').replaceChildren(...(L.length ? [...L].reverse().map(x => el('li', {}, el('b', { textContent: `${x.from ? x.from + '번' : '선생님'} → ${x.to}번` }), el('span', { textContent: x.body }), el('button', { textContent: '빼기', onclick: e => busy(e.target, async () => { if (await act('delete', x.id)) { H.notes = H.notes.filter(y => y !== x); draw(); } }) }))) : [el('p', { className: 'tip', textContent: '아직 글이 없어요. 아이들에게 반 코드를 알려 주세요.' })]));
+  $('#deliver').textContent = H.delivered ? '배달 멈추고 더 쓰기' : '배달하기'; }
+$('#mkForm').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { const pass = $('#mkP').value, r = await api('make', { p_students: +$('#mkN').value, p_pass: pass }); if (r.error) return toast(why(r)); $('#mkP').value = ''; pick = 0; await open({ code: r.code, pass }); }); };
+$('#hsForm').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { pick = 0; if (await open({ code: $('#hsC').value.trim().toUpperCase(), pass: $('#hsP').value })) $('#hsP').value = ''; }); };
+$('#sayBtn').onclick = e => busy(e.currentTarget, async () => { const v = $('#say').value.trim(); if (!v) return toast('넣을 말을 먼저 써 주세요'); if (await act('say', pick, v)) { $('#say').value = ''; toast(pick ? `${pick}번에게 넣었어요` : '모두에게 넣었어요'); await open(host); } });
+$('#deliver').onclick = e => busy(e.currentTarget, async () => { const none = [...Array(H.students)].map((_, i) => i + 1).filter(n => !H.notes.some(x => x.to === n)); if (!H.delivered && !await ask(`글 ${H.notes.length}개를 배달할까요? 배달하면 아이들은 더 쓸 수 없어요.${none.length ? `\n\n아직 하나도 못 받은 친구: ${none.join(', ')}번` : ''}`)) return; if (await act(H.delivered ? 'undeliver' : 'deliver')) { await open(host); toast(H.delivered ? '배달했어요! 이제 사진관에서 열 수 있어요' : '다시 쓸 수 있어요'); } });
+$('#wipe').onclick = async () => { if (await ask('이 반의 글을 모두 지울까요?\n지우면 되돌릴 수 없어요.') && await act('wipe')) { box.set('host', null); H = null; show('p-t'); toast('모두 지웠어요'); } };
+$('#fresh').onclick = e => busy(e.currentTarget, () => open(host)); $('#copy').onclick = async () => { const u = `${location.origin}${location.pathname}?c=${H.code}`; try { await navigator.clipboard.writeText(u); toast('학생 주소를 복사했어요'); } catch { toast(u); } };
+
+$('#toT').onclick = () => show('p-t'); $('#toS').onclick = () => show('p-in');
+$('#out').onclick = () => { const t = $('#p-host').classList.contains('on'); box.set(t ? 'host' : 'me', null); if (t) H = null; $('#pin').value = $('#no').value = $('#body').value = ''; show(t ? 'p-t' : 'p-in'); };
+$('#code').value = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5);
+const h = box.get('host'), m = box.get('me'); show('p-in'); if (h) open(h); else if (m && (!$('#code').value || $('#code').value === m.code)) enter(m);
