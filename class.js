@@ -1,3 +1,4 @@
+import { firstGuide } from './guide.js';
 import { api, why, box, bad, rude, look, ASK } from './api.js';
 import qrcode from './lib/qrcode.js';
 const $ = s => document.querySelector(s), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
@@ -52,7 +53,7 @@ $('#cards').onclick = () => { const u = `${location.origin}${location.pathname}?
 $('#wipe').onclick = async () => { if (await ask('이 반의 글을 모두 지울까요?\n지우면 되돌릴 수 없어요.', '안 지울래요', '모두 지우기') === 'no' && await act('wipe')) { box.set('host', null); H = null; show('p-t'); toast('모두 지웠어요'); } };
 $('#fresh').onclick = e => busy(e.currentTarget, () => open(host)); $('#copy').onclick = async () => { const u = `${location.origin}${location.pathname}?c=${H.code}`; try { await navigator.clipboard.writeText(u); toast('학생 주소를 복사했어요'); } catch { toast(u); } };
 
-$('#toT').onclick = () => show('p-t'); $('#toS').onclick = () => show('p-in');
+$('#toT').onclick = () => { show('p-t'); firstGuide(); }; $('#toS').onclick = () => show('p-in');
 $('#out').onclick = () => { const t = $('#p-host').classList.contains('on'); box.set(t ? 'host' : 'me', null); if (t) H = null; $('#pin').value = $('#no').value = $('#body').value = ''; show(t ? 'p-t' : 'p-in'); };
 $('#code').value = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5); if (!$('#code').value) try { $('#code').value = localStorage.getItem('letter-code') || ''; } catch {}
 const h = box.get('host'), m = box.get('me'); show('p-in'); if (h && !location.search) open(h); else if (m && (!$('#code').value || $('#code').value === m.code)) enter(m);

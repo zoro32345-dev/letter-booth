@@ -1,4 +1,5 @@
 // 롤링네컷(인생네컷 + 롤링페이퍼): 사진은 이 기기 안에서만 다룬다. 친구 한마디를 받을 때 반 코드와 번호만 보낸다.
+import { firstGuide } from './guide.js';
 import { api, why, box, rude } from './api.js';
 import { ACCS, STICKERS, DEMO } from './assets.js';
 import { LOOKS, beautify } from './look.js';
@@ -281,7 +282,7 @@ function talk(t, n) { const im = pic(`img/b${n}.webp`), c = mk(420, 420 * (im ? 
 wakeEyes();
 await Promise.all([document.fonts.load('40px N', '가'), ...['f-diary', 'ui-scroll', 'ui-ribbon', 'ui-ring', 'ui-note', 'h-crown', 'demo0', 'demo1', 'demo2', 'demo3', 'demo4'].map(n => load(`img/${n}.webp`))]);
 if (new URLSearchParams(location.search).has('test')) window.T = { S, TH, LAY, compose, eye };
-go(0); document.body.classList.remove('wait');
+go(0); document.body.classList.remove('wait'); firstGuide();
 const props = Promise.all(Object.values(ACCS).map(a => load(a.src)));
 rest = Promise.all([Promise.all([document.fonts.load('40px G', '가').catch(() => {}), ...[1, 2, 3, 4, 5, 6].map(n => load(`img/b${n}.webp`))]).then(() => { [['고마워', 1], ['최고야!', 2], ['또 만나', 3], ['찰칵!', 4], ['우리 반 짱', 5], ['방학이다!', 6]].forEach(([t, c]) => STICKERS.push(talk(t, c))); return Promise.all(STICKERS.map(load)); }), 'img/page.webp', ...DEMO.map(d => d.src), ...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src)].map(x => typeof x === 'string' ? load(x) : x)).then(() => {
   for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1);
