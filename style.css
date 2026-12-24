@@ -1,5 +1,5 @@
-@font-face{font-family:G;src:url(font/GmarketSansTTFBold.ttf)}
-@font-face{font-family:N;src:url(font/NanumSquareRoundEB.ttf)}
+@font-face{font-family:G;src:url(font/GmarketSansTTFBold.ttf);font-display:block}
+@font-face{font-family:N;src:url(font/NanumSquareRoundEB.ttf);font-display:block}
 :root{--paper:#fdf3e4;--ink:#4a3a30;--sky:#b9dbe4;--peach:#f6b08e;--sun:#f6d36b;--deep:#d8623f;--line:#ead9c2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -47,3 +47,4 @@ input{font:inherit;font-size:18px;color:inherit;padding:13px 15px;border:2.5px s
 #video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}#printImg{display:none}
 @media(max-width:760px){body{overflow:auto}section{height:auto;min-height:calc(100dvh - 54px)}#steps li:not(.on){display:none}.two,.cam{grid-template-columns:minmax(0,1fr)}.two>.card,#decoWrap,#doneWrap{max-height:52vh;height:52vh;margin:auto}.two>canvas.card{height:auto}.side{overflow:visible}.foot{position:sticky;bottom:0;background:var(--paper);padding:8px 0}.foot .go{min-width:0;flex:1}#picks{grid-template-columns:repeat(4,1fr)}#count{font-size:120px}h1{font-size:22px}}
 @media print{body>*{display:none!important}#printImg{display:block!important;max-width:100%;max-height:96vh;margin:auto}body{background:#fff;overflow:visible}@page{margin:8mm}}
+#wait{display:none}.wait #wait{display:grid;place-items:center;position:fixed;inset:0;margin:0;font-size:24px;background:var(--paper);z-index:20;animation:w 1.2s infinite alternate}@keyframes w{to{color:var(--deep)}}@media(prefers-reduced-motion:reduce){.wait #wait{animation:none}}

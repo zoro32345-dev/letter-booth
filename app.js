@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const imgs = {}, load = src => imgs[src] ??= new Promise(r => { const i = new Image(); i.onload = () => { imgs[src].img = i; r(i); }; i.onerror = () => r(null); i.src = src; });
 const pic = src => imgs[src]?.img;
 const S = { step: 0, layout: 'grid', theme: 'paper', acc: { g: 'g-star', h: null, f: null }, rand: null, shots: [], picks: [], filter: 'orig', stk: [], sel: -1, msgs: [], mode: 'letter', demo: false };
-let toastT; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 2400); };
+let rest; let toastT; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 2400); };
 
 /* ---------- 틀 ---------- */
 const LAY = {
@@ -203,14 +203,18 @@ const NAMES = ['틀', '찍기', '고르기', '꾸미기', '한마디', '완성']
 function go(n) { S.step = n; $$('section').forEach((s, i) => s.classList.toggle('on', i === n)); $('#steps').replaceChildren(...NAMES.map((t, i) => el('li', { textContent: t, className: i === n ? 'on' : i < n ? 'ok' : '' }))); if (n !== 1) stopCam(); anim++; scrollTo(0, 0);
   if (n === 0) setup0(); if (n === 1) { setupAcc(); film(); } if (n === 2) setup2(); if (n === 3) setup3(); if (n === 4) msgs(); if (n === 5) finish(); }
 $('#camBtn').onclick = () => { go(1); startCam(); }; $('#demoBtn').onclick = () => { go(1); S.demo = true; $('#camMsg').textContent = ''; loop(); };
-$$('[data-back]').forEach(b => b.onclick = () => go(S.step - 1)); $('#again').onclick = () => { S.stk = []; const d = S.demo; go(1); d ? loop() : startCam(); }; $('#toDeco').onclick = () => go(3); $('#toMsg').onclick = () => go(4); $('#toDone').onclick = () => go(5);
+$$('[data-back]').forEach(b => b.onclick = () => go(S.step - 1)); $('#again').onclick = () => { S.stk = []; const d = S.demo; go(1); d ? loop() : startCam(); }; $('#toDeco').onclick = async () => { $('#toDeco').disabled = true; await rest; go(3); }; $('#toMsg').onclick = () => go(4); $('#toDone').onclick = () => go(5);
 $('#restart').onclick = () => { Object.assign(S, { shots: [], picks: [], stk: [], msgs: [], filter: 'orig', rand: null }); go(0); };
 
 /* 글씨 스티커는 여기서 그린다 */
 function talk(t, col) { const c = mk(420, 250), x = c.getContext('2d'); x.fillStyle = col; x.strokeStyle = '#fffdf7'; x.lineWidth = 16; x.lineJoin = 'round'; x.beginPath(); x.roundRect(14, 14, 392, 176, 60); x.moveTo(110, 185); x.lineTo(100, 236); x.lineTo(175, 188); x.stroke(); x.fill(); x.fillStyle = '#4a3a30'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, t, 'G', 84, 330); x.fillText(t, 210, 106); return c.toDataURL(); }
-await Promise.all([document.fonts.load('40px G', '가'), document.fonts.load('40px N', '가')]);
+// 첫 화면에 필요한 것만 먼저 받아 열고, 나머지는 틀을 고르는 동안 받는다
+await Promise.all([document.fonts.load('40px G', '가'), document.fonts.load('40px N', '가'), ...['img/frame.webp', ...DEMO.map(d => d.src)].map(load)]);
 [['고마워', '#f6d36b'], ['최고야!', '#f6b08e'], ['또 만나', '#b9dbe4'], ['찰칵!', '#fff3cf'], ['우리 반 짱', '#f6b08e'], ['방학이다!', '#b9dbe4']].forEach(([t, c]) => STICKERS.push(talk(t, c)));
-await Promise.all([...Object.values(ACCS).map(a => a.src), ...STICKERS, ...DEMO.map(d => d.src), 'img/frame.webp', ...Object.values(TH).map(t => t.img).filter(Boolean)].map(load));
-for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1); for (const k in TH) if (TH[k].img && !pic(TH[k].img)) delete TH[k];
 if (new URLSearchParams(location.search).has('test')) window.T = { S, TH, LAY, compose };
-go(0);
+go(0); document.body.classList.remove('wait');
+rest = Promise.all([...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src), ...STICKERS].map(load)).then(() => {
+  for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1);
+  for (const k in TH) if (TH[k].img && !pic(TH[k].img)) { delete TH[k]; if (S.theme === k) S.theme = 'paper'; }
+  document.body.dataset.ready = 1; if (S.step === 0) setup0(); if (S.step === 1) setupAcc(); if (S.step === 2) prev2();
+});
