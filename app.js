@@ -38,7 +38,7 @@ function drawFrame(c, k) { // k: 배율
   const L = LAY[S.layout], T = TH[S.theme], own = S.theme === 'paper' && S.layout === 'grid';
   c.save(); c.scale(k, k); T.bg(c, L.w, L.h, S.layout);
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  const title = $('#titleIn').value.trim(), note = $('#noteIn').value.trim(), [tx, ty, ts, tm] = L.t, [nx, ny, nw, nh] = T.img && S.layout !== 'strip' ? [170, S.layout === 'big' ? 1362 : 1226, 860, 185] : L.note;
+  const title = $('#titleIn').value.trim(), note = $('#noteIn').value.trim(), [tx, ty, ts, tm] = L.t, [nx, ny, nw, nh] = T.img && S.layout !== 'strip' ? S.layout === 'big' ? [300, 1360, 575, 185] : [170, 1226, 860, 185] : L.note;
   fit(c, title, 'G', ts, own ? 620 : T.img ? S.layout === 'strip' ? 430 : 640 : tm);
   if (title) {
     const tw = c.measureText(title).width;
@@ -114,18 +114,18 @@ function wear(c, p, set) { // p: 화면 좌표의 얼굴 점
 
 /* ---------- 카메라 ---------- */
 const V = $('#video'), live = $('#live'), lc = live.getContext('2d'); let landmarker, running = false, shooting = false, faces = [], lastT = -1, pose = 0;
-async function loadFace() {
-  if (landmarker) return; const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let facing; const loadFace = () => facing ??= loadFace1().finally(() => { if (!landmarker) facing = null; });
+async function loadFace1() { const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   try { const { FaceLandmarker, FilesetResolver } = await import(base + '/vision_bundle.mjs'); const v = await FilesetResolver.forVisionTasks(base + '/wasm');
     const opt = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 6 });
-    landmarker = await FaceLandmarker.createFromOptions(v, opt('GPU')).catch(() => FaceLandmarker.createFromOptions(v, opt('CPU'))); $('#camMsg').textContent = '';
-  } catch (e) { console.error(e); $('#camMsg').textContent = '소품을 불러오지 못했어요. 사진은 그대로 찍을 수 있어요.'; }
+    landmarker = await FaceLandmarker.createFromOptions(v, opt('GPU')).catch(() => FaceLandmarker.createFromOptions(v, opt('CPU'))); 
+  } catch (e) { console.error(e); if (S.step === 1 && !S.demo) $('#camMsg').textContent = '소품을 불러오지 못했어요. 사진은 그대로 찍을 수 있어요.'; }
 }
 async function startCam() {
   S.demo = false; $('#camMsg').textContent = '카메라를 켜는 중이에요';
   try { const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' }, audio: false }); if (S.step !== 1) return st.getTracks().forEach(t => t.stop()); V.srcObject = st; await V.play(); }
   catch (e) { console.warn(e); $('#camMsg').textContent = ''; S.demo = true; toast('카메라를 켤 수 없어 그림 친구들로 보여 드려요. 주소창 옆 카메라 허용을 확인해 주세요.'); return loop(); }
-  $('#camMsg').textContent = '소품을 준비하는 중이에요'; loop(); loadFace();
+  loop(); const B = $('#shootBtn'); if (!landmarker) { $('#camMsg').textContent = '소품을 준비하는 중이에요. 처음 한 번만 기다려 주세요.'; B.disabled = true; B.textContent = '소품 준비 중'; await Promise.race([loadFace(), sleep(40000)]); if (!landmarker && S.step === 1) $('#camMsg').textContent = '소품을 불러오지 못했어요. 사진은 그대로 찍을 수 있어요.'; if (!shooting) { B.disabled = false; B.textContent = '8번 찍기 시작'; } } if (landmarker) $('#camMsg').textContent = '';
 }
 const stopCam = () => { running = false; V.srcObject?.getTracks().forEach(t => t.stop()); V.srcObject = null; };
 function loop() { if (running) return; running = true; const f = t => { if (!running) return; frame(t); requestAnimationFrame(f); }; requestAnimationFrame(f); }
@@ -216,5 +216,5 @@ go(0); document.body.classList.remove('wait');
 rest = Promise.all([document.fonts.load('40px G', '가').catch(() => {}).then(() => { [['고마워', '#f6d36b'], ['최고야!', '#f6b08e'], ['또 만나', '#b9dbe4'], ['찰칵!', '#fff3cf'], ['우리 반 짱', '#f6b08e'], ['방학이다!', '#b9dbe4']].forEach(([t, c]) => STICKERS.push(talk(t, c))); return Promise.all(STICKERS.map(load)); }), ...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src)].map(x => typeof x === 'string' ? load(x) : x)).then(() => {
   for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1);
   for (const k in TH) if (TH[k].img && !pic(TH[k].img)) { delete TH[k]; if (S.theme === k) S.theme = 'paper'; }
-  document.body.dataset.ready = 1; if (S.step === 0) setup0(); if (S.step === 1) setupAcc(); if (S.step === 2) prev2();
+  document.body.dataset.ready = 1; loadFace(); if (S.step === 0) setup0(); if (S.step === 1) setupAcc(); if (S.step === 2) prev2();
 });
