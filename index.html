@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>글자 인생네컷</title>
+<link rel="icon" href="img/s13.webp"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><b id="logo">글자 인생네컷</b><ol id="steps"></ol></header>
+<main>
+<section data-s="0">
+  <h1>어떤 사진으로 찍을까?</h1>
+  <div class="two">
+    <canvas id="framePrev" class="card"></canvas>
+    <div class="side">
+      <h2>모양</h2><div id="layouts" class="row"></div>
+      <h2>틀</h2><div id="themes" class="grid"></div>
+    </div>
+  </div>
+  <div class="foot"><button class="ghost" id="demoBtn">카메라 없이 해 보기</button><button class="go" id="camBtn">사진 찍으러 가기</button></div>
+</section>
+
+<section data-s="1">
+  <div class="two cam">
+    <div class="stage"><canvas id="live" width="960" height="720"></canvas><div id="count"></div><div id="flash"></div><p id="camMsg"></p></div>
+    <div class="side">
+      <div class="tabs" id="accTabs"></div>
+      <div id="accs" class="grid"></div>
+      <div class="row"><button class="soft" id="randBtn">모두 다르게 섞기</button><button class="soft" id="clearAcc">다 빼기</button></div>
+    </div>
+  </div>
+  <div id="film"></div>
+  <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="shootBtn">8번 찍기 시작</button></div>
+</section>
+
+<section data-s="2">
+  <h1>마음에 드는 4장을 골라요</h1>
+  <div class="two"><canvas id="pickPrev" class="card"></canvas><div class="side"><div id="picks"></div>
+  <h2>필터</h2><div id="filters" class="grid"></div></div></div>
+  <div class="foot"><button class="ghost" id="again">다시 찍기</button><button class="go" id="toDeco">꾸미러 가기</button></div>
+</section>
+
+<section data-s="3">
+  <h1>스티커로 꾸며요</h1>
+  <div class="two"><div class="card" id="decoWrap"><canvas id="deco"></canvas></div>
+  <div class="side"><p class="tip">누르면 붙어요. 끌어서 옮기고, 노란 점을 끌면 커지고 돌아가요.</p><div id="stickers" class="grid st"></div>
+  <div class="row"><button class="soft" id="undoSt">하나 지우기</button><button class="soft" id="clearSt">다 지우기</button></div></div></div>
+  <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="toMsg">한마디 쓰러 가기</button></div>
+</section>
+
+<section data-s="4">
+  <h1>사진 속에 숨길 한마디</h1>
+  <div class="two msg"><div class="side">
+    <p class="tip" id="ask"></p>
+    <div class="row" id="asks"></div>
+    <div class="write"><input id="msgIn" maxlength="40" placeholder="예) 발표할 때 진짜 멋있었어" autocomplete="off"><button class="go" id="addMsg">넣기</button></div>
+    <button class="soft" id="sample">예시로 채워 보기</button>
+    <h2>사진 아래에 넣을 말</h2>
+    <input id="noteIn" maxlength="24" value="함께해서 고마웠어 ♥" autocomplete="off">
+    <h2>위에 넣을 제목</h2>
+    <input id="titleIn" maxlength="12" value="2026 우리 반" autocomplete="off">
+  </div><ul id="msgs"></ul></div>
+  <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="toDone">글자로 사진 만들기</button></div>
+</section>
+
+<section data-s="5">
+  <div class="two"><div class="card" id="doneWrap"><canvas id="done"></canvas></div>
+  <div class="side"><h1>멀리서 보면 우리,<br>가까이 보면 서로의 한마디</h1>
+  <p class="tip">사진을 누르면 크게 보여요.</p>
+  <div class="seg" id="modes"></div>
+  <button class="go" id="save">사진 저장하기</button><button class="soft" id="print">인쇄하기</button><button class="soft" id="replay">글자 다시 날리기</button>
+  <button class="ghost" id="restart">처음부터 다시</button></div></div>
+</section>
+</main>
+<div id="zoom"><div><img alt="크게 본 사진"></div><button class="go">닫기</button></div>
+<div id="toast"></div>
+<img id="printImg" alt="">
+<video id="video" playsinline muted></video>
+<script type="module" src="app.js"></script>
+</body></html>
