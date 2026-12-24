@@ -202,7 +202,8 @@ $('#replay').onclick = fly; DN.onclick = async () => { $('#zoom img').src = URL.
 const NAMES = ['틀', '찍기', '고르기', '꾸미기', '한마디', '완성'];
 function go(n) { S.step = n; $$('section').forEach((s, i) => s.classList.toggle('on', i === n)); $('#steps').replaceChildren(...NAMES.map((t, i) => el('li', { textContent: t, className: i === n ? 'on' : i < n ? 'ok' : '' }))); if (n !== 1) stopCam(); anim++; scrollTo(0, 0);
   if (n === 0) setup0(); if (n === 1) { setupAcc(); film(); } if (n === 2) setup2(); if (n === 3) setup3(); if (n === 4) msgs(); if (n === 5) finish(); }
-$('#camBtn').onclick = () => { go(1); startCam(); }; $('#demoBtn').onclick = () => { go(1); S.demo = true; $('#camMsg').textContent = ''; loop(); };
+const ready = async b => { if (document.body.dataset.ready) return true; const n = b.textContent; b.textContent = '소품을 받는 중이에요'; $('#camBtn').disabled = $('#demoBtn').disabled = true; await rest; b.textContent = n; $('#camBtn').disabled = $('#demoBtn').disabled = false; return S.step === 0; };
+$('#camBtn').onclick = async e => { if (!await ready(e.currentTarget)) return; go(1); startCam(); }; $('#demoBtn').onclick = async e => { if (!await ready(e.currentTarget)) return; go(1); S.demo = true; $('#camMsg').textContent = ''; loop(); };
 $$('[data-back]').forEach(b => b.onclick = () => go(S.step - 1)); $('#again').onclick = () => { S.stk = []; const d = S.demo; go(1); d ? loop() : startCam(); }; $('#toDeco').onclick = async () => { $('#toDeco').disabled = true; await rest; go(3); }; $('#toMsg').onclick = () => go(4); $('#toDone').onclick = () => go(5);
 $('#restart').onclick = () => { Object.assign(S, { shots: [], picks: [], stk: [], msgs: [], filter: 'orig', rand: null }); go(0); };
 
