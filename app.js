@@ -279,10 +279,10 @@ $('#restart').onclick = async () => { if (await sure()) fresh(false); }; $('#one
 /* 글씨 스티커는 여기서 그린다 */
 function talk(t, n) { const im = pic(`img/b${n}.webp`), c = mk(420, 420 * (im ? im.height / im.width : .6)), x = c.getContext('2d'); if (im) x.drawImage(im, 0, 0, c.width, c.height); x.fillStyle = '#4a3a30'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, t, 'G', 84, 320); x.fillText(t, 210, c.height * .43); return c.toDataURL(); }
 // 첫 화면에 필요한 것만 먼저 받아 열고, 나머지는 틀을 고르는 동안 받는다
-wakeEyes();
-await Promise.all([document.fonts.load('40px N', '가'), ...['f-diary', 'ui-scroll', 'ui-ribbon', 'ui-ring', 'ui-note', 'h-crown', 'demo0', 'demo1', 'demo2', 'demo3', 'demo4'].map(n => load(`img/${n}.webp`))]);
+// 느린 인터넷에서도 5초 안에는 화면을 열고, 늦게 온 그림은 오는 대로 다시 그린다
+const firstPics = Promise.all([document.fonts.load('40px N', '가'), ...['f-diary', 'ui-scroll', 'ui-ribbon', 'ui-ring', 'ui-note', 'h-crown', 'demo0', 'demo1', 'demo2', 'demo3', 'demo4'].map(n => load(`img/${n}.webp`))]); await Promise.race([firstPics, sleep(5000)]);
 if (new URLSearchParams(location.search).has('test')) window.T = { S, TH, LAY, compose, eye };
-go(0); document.body.classList.remove('wait'); firstGuide();
+go(0); document.body.classList.remove('wait'); firstGuide(); firstPics.then(() => { wakeEyes(); if (S.step === 0) setup0(); });
 const props = Promise.all(Object.values(ACCS).map(a => load(a.src)));
 rest = Promise.all([Promise.all([document.fonts.load('40px G', '가').catch(() => {}), ...[1, 2, 3, 4, 5, 6].map(n => load(`img/b${n}.webp`))]).then(() => { [['고마워', 1], ['최고야!', 2], ['또 만나', 3], ['찰칵!', 4], ['우리 반 짱', 5], ['방학이다!', 6]].forEach(([t, c]) => STICKERS.push(talk(t, c))); return Promise.all(STICKERS.map(load)); }), 'img/page.webp', ...DEMO.map(d => d.src), ...Object.values(TH).map(t => t.img).filter(Boolean), ...Object.values(ACCS).map(a => a.src)].map(x => typeof x === 'string' ? load(x) : x)).then(() => {
   for (const k in ACCS) if (!pic(ACCS[k].src)) delete ACCS[k]; for (let i = STICKERS.length; i--;) if (!pic(STICKERS[i])) STICKERS.splice(i, 1);
