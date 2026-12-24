@@ -9,7 +9,7 @@ const el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const imgs = {}, load = src => imgs[src] ??= new Promise(r => { const i = new Image(); i.onload = () => { imgs[src].img = i; r(i); }; let n = 0; i.onerror = () => n++ < 3 ? setTimeout(() => i.src = src + (src.startsWith('data') ? '' : '?r=' + n), 500 * n) : r(null); i.src = src; });
 const pic = src => imgs[src]?.img;
-const S = { step: 0, layout: 'hero', theme: 'paper', acc: { g: 'g-star', h: null, f: null }, rand: null, plain: false, quick: false, shots: [], picks: [], hero: 0, look: 'clear', power: 1, bg: null, stk: [], sel: -1, msgs: [], got: [], mode: 'letter', demo: false };
+const S = { step: 0, layout: 'hero', theme: 'paper', acc: { g: 'g-star', h: null, f: null }, rand: null, plain: false, quick: false, one: false, shots: [], picks: [], hero: 0, look: 'clear', power: 1, bg: null, stk: [], sel: -1, msgs: [], got: [], mode: 'letter', demo: false };
 let rest; let toastT; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 2400); };
 
 /* ---------- 틀 ---------- */
@@ -142,7 +142,10 @@ function wear(c, p, set) { // p: 화면 좌표의 얼굴 점
 
 /* ---------- 카메라 ---------- */
 const plan = () => LAY[S.layout].hero ? S.quick ? [1, 4] : [3, 6] : [0, S.quick ? 4 : 8], solo = () => S.shots.length < plan()[0];
-const label = () => { const [a, b] = plan(); return !a ? `${b}번 찍기 시작` : S.shots.length === a ? `${b}번 더 찍기` : `주인공 혼자 ${a}번 찍기`; };
+const label = () => { const [a, b] = plan(), n = S.shots.length; if (n >= a + b) return '사진 고르러 가기'; if (S.one) return n < a ? `주인공 ${n + 1}번째 찍기 (${a}장)` : `${n - a + 1}번째 찍기 (${b}장)`; if (n && n !== a) return `이어서 ${(n < a ? a : a + b) - n}번 찍기`; return !a ? `${b}번 찍기 시작` : S.shots.length === a ? `${b}번 더 찍기` : `주인공 혼자 ${a}번 찍기`; };
+// 찍는 방법: 이어서 찍기 / 한 장씩 찍기, 방금 사진 다시 찍기
+const ways = () => { $('#ways').replaceChildren(...[[false, '이어서 찍기'], [true, '한 장씩 찍기']].map(([v, n]) => { const b = el('button', { textContent: n, className: S.one === v ? 'on' : '', disabled: shooting, onclick: () => { S.one = v; ways(); $('#shootBtn').disabled || ($('#shootBtn').textContent = label()); } }); b.setAttribute('aria-pressed', S.one === v); return b; })); $('#redo').hidden = !S.shots.length || shooting; };
+$('#redo').onclick = () => { if (shooting) return; S.shots.pop(); film(); who(); ways(); $('#shootBtn').textContent = label(); };
 const who = () => { const a = plan()[0], s = a && solo(); $('#guide').classList.toggle('on', !!s); $('#who').textContent = !a ? '' : s ? '주인공만 동그라미 안으로!' : '이제 친구와 함께! 혼자라면 다른 표정으로!'; };
 const raw = mk(960, 720), rc = raw.getContext('2d'); const V = $('#video'), live = $('#live'), lc = live.getContext('2d'); let landmarker, take = 0, running = false, shooting = false, faces = [], lastT = -1, pose = 0;
 let cutting, facing; const loadFace = () => facing ??= loadFace1().finally(() => { if (!landmarker) facing = null; });
@@ -178,12 +181,13 @@ let ac; const beep = (f, d = .12, v = .15) => { try { ac ??= new AudioContext();
 const film = () => $('#film').replaceChildren(...[...Array(plan()[0] + plan()[1])].map((_, i) => { const e = el('i', { className: i < plan()[0] ? 'solo' : '' }); if (S.shots[i]) { const m = mk(160, 120); m.getContext('2d').drawImage(S.shots[i], 0, 0, 160, 120); e.style.backgroundImage = `url(${m.toDataURL('image/jpeg', .7)})`; e.style.borderStyle = 'solid'; } return e; }));
 const testing = new URLSearchParams(location.search).has('test'), fast = new URLSearchParams(location.search).has('fast'); // 시험용: 초 세기를 빠르게
 $('#shootBtn').onclick = async () => {
-  if (shooting || !running) return; shooting = true; const me = ++take, here = () => S.step === 1 && me === take; $('#shootBtn').disabled = true; const [a, b] = plan(); if (S.shots.length !== a) { S.shots = []; S.picks = []; S.hero = 0; } film(); who();
-  const from = S.shots.length, to = from < a ? a : a + b;
-  for (let i = from; i < to && here(); i++) { $('#shootBtn').textContent = `${i - from + 1}번째 사진`; for (let n = i > from ? S.quick ? 3 : 4 : 5; n && here(); n--) { $('#count').textContent = n; beep(660); await sleep(fast ? 40 : 1000); } $('#count').textContent = ''; if (!here()) break;
+  if (shooting || !running) return; if (S.shots.length >= plan()[0] + plan()[1]) return done1(); shooting = true; ways(); const me = ++take, here = () => S.step === 1 && me === take; $('#shootBtn').disabled = true; const [a, b] = plan(); film(); who();
+  const from = S.shots.length, to = S.one ? from + 1 : from < a ? a : a + b;
+  for (let i = from; i < to && here(); i++) { $('#shootBtn').textContent = `${i - from + 1}번째 사진`; for (let n = S.one ? 3 : i > from ? S.quick ? 3 : 4 : 5; n && here(); n--) { $('#count').textContent = n; beep(660); await sleep(fast ? 40 : 1000); } $('#count').textContent = ''; if (!here()) break;
     const o = mk(960, 720); o.raw = mk(960, 720); o.raw.getContext('2d').drawImage(raw, 0, 0); if (S.demo) { o.mask = mk(960, 720); o.mask.getContext('2d').drawImage(maskNow, 0, 0); } o.faces = faces.map(f => ({ ...f })); o.sets = o.faces.map((_, n) => sets(n)); relook(o); o.crown = i < a && (S.rand ? S.rand[0].h : S.acc.h) === 'h-crown'; S.shots.push(o); pose++; beep(1500, .06, .25); $('#flash').classList.remove('go2'); void $('#flash').offsetWidth; $('#flash').classList.add('go2'); film(); await sleep(fast ? 60 : 500); }
-  if (!here()) return; shooting = false; $('#shootBtn').disabled = false; $('#shootBtn').textContent = label(); who(); if (S.shots.length === a + b) { if (S.quick) S.picks = [0, 1, 2, 3].map(i => i + a); go(2); } else beep(990, .3, .12);
+  if (!here()) return; shooting = false; $('#shootBtn').disabled = false; $('#shootBtn').textContent = label(); who(); ways(); if (S.shots.length === a + b && !S.one) done1(); else if (!S.one || S.shots.length === a) beep(990, .3, .12);
 };
+const done1 = () => { const a = plan()[0]; if (S.quick) S.picks = [0, 1, 2, 3].map(i => i + a); go(2); };
 
 /* ---------- 고르기 ---------- */
 function setup2() {
@@ -263,7 +267,7 @@ zi.onclick = e => { const r = zi.getBoundingClientRect(), fx = (e.clientX - r.le
 /* ---------- 순서 ---------- */
 const NAMES = ['틀', '찍기', '고르기', '꾸미기', '한마디', '완성'];
 function go(n) { S.step = n; take++; shooting = false; $('#count').textContent = ''; $('#shootBtn').disabled = false; $$('section').forEach((s, i) => s.classList.toggle('on', i === n)); $('#steps').replaceChildren(...NAMES.map((t, i) => el('li', { textContent: t, className: i === n ? 'on' : i < n ? 'ok' : '' }))); if (n !== 1) stopCam(); anim++; scrollTo(0, 0);
-  if (n && history.state !== 1) history.pushState(1, ''); if (n === 1) saved = false; if (n === 0) setup0(); $('#heroRow').hidden = !LAY[S.layout].hero; if (n === 1) { S.shots = []; S.picks = []; S.hero = 0; setupAcc(); film(); who(); $('#shootBtn').textContent = label(); } if (n === 2) setup2(); if (n === 3) setup3(); if (n === 4) { msgs(); askMe(); } if (n === 5) finish(); }
+  if (n && history.state !== 1) history.pushState(1, ''); if (n === 1) saved = false; if (n === 0) setup0(); $('#heroRow').hidden = !LAY[S.layout].hero; if (n === 1) { S.shots = []; S.picks = []; S.hero = 0; setupAcc(); film(); who(); ways(); $('#shootBtn').textContent = label(); } if (n === 2) setup2(); if (n === 3) setup3(); if (n === 4) { msgs(); askMe(); } if (n === 5) finish(); }
 const ready = async b => { if (document.body.dataset.ready) return true; const n = b.textContent; b.textContent = '소품을 받는 중이에요'; $('#camBtn').disabled = $('#demoBtn').disabled = true; await rest; b.textContent = n; $('#camBtn').disabled = $('#demoBtn').disabled = false; return S.step === 0; };
 $('#camBtn').onclick = async e => { if (!await ready(e.currentTarget)) return; go(1); startCam(); }; $('#demoBtn').onclick = async e => { if (!await ready(e.currentTarget)) return; go(1); S.demo = true; $('#camMsg').textContent = ''; loop(); };
 $$('[data-back]').forEach(b => b.onclick = () => go(S.step - 1)); $('#again').onclick = () => { S.stk = []; const d = S.demo; go(1); d ? loop() : startCam(); }; $('#toDeco').onclick = async () => { $('#toDeco').disabled = true; await rest; go(3); }; $('#toMsg').onclick = () => go(4); $('#skipDeco').onclick = async () => { await rest; go(4); }; $('#quick').onchange = e => S.quick = e.target.checked; $('#toDone').onclick = () => go(5);

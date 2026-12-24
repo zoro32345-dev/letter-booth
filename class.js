@@ -11,7 +11,7 @@ let me, W; const cred = () => ({ p_code: me.code, p_no: me.no, p_pin: me.pin });
 const mark = q => ['#code', '#no', '#pin'].forEach(s => $(s).classList.toggle('miss', s === q)); function wrong(r) { box.set('me', r.error === 'net' ? me : null); mark({ code: '#code', no: '#no', wrong: '#pin' }[r.error]); $('#inErr').textContent = why(r); }
 async function enter(m) { me = m; const r = await api('enter', cred()); if (r.error) { show('p-in'); return wrong(r); }
   mark(); $('#inErr').textContent = ''; box.set('me', me); box.set('host', null); try { localStorage.setItem('letter-code', me.code); } catch {} if (r.delivered) { return show('p-open'); }
-  W = { ...r, to: r.todo[0] ?? (me.no === 1 ? 2 : 1) }; show('p-write'); write(); }
+  W = { ...r, to: r.todo[0] ?? (me.no === 1 ? 2 : 1) }; kind = ''; asks(); $('#body').value = ''; $('#body').oninput(); show('p-write'); write(); }
 const count = n => W.sent.filter(s => s.to === n).length;
 function write() { const done = new Set(W.sent.map(s => s.to)).size, all = W.students - 1; $('#wTitle').textContent = done === all ? '모든 친구에게 다 썼어요!' : done ? `${done}명에게 썼어요` : `${me.no}번, 누구에게 써 볼까요?`; $('#wBar').style.width = done / all * 100 + '%'; $('#toNo').textContent = `${W.to}번`; $('#skip').hidden = W.todo.length < 2;
   $('#nums').replaceChildren(...[...Array(W.students)].map((_, i) => i + 1).filter(n => n !== me.no).map(n => { const b = el('button', { textContent: n, className: (count(n) ? 'done ' : '') + (n === W.to ? 'on' : ''), onclick: () => { W.to = n; write(); $('#body').focus(); } }); b.setAttribute('aria-label', `${n}번 친구${count(n) ? ', 썼어요' : ''}`); return b; }));
@@ -56,3 +56,4 @@ $('#toT').onclick = () => show('p-t'); $('#toS').onclick = () => show('p-in');
 $('#out').onclick = () => { const t = $('#p-host').classList.contains('on'); box.set(t ? 'host' : 'me', null); if (t) H = null; $('#pin').value = $('#no').value = $('#body').value = ''; show(t ? 'p-t' : 'p-in'); };
 $('#code').value = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5); if (!$('#code').value) try { $('#code').value = localStorage.getItem('letter-code') || ''; } catch {}
 const h = box.get('host'), m = box.get('me'); show('p-in'); if (h && !location.search) open(h); else if (m && (!$('#code').value || $('#code').value === m.code)) enter(m);
+document.querySelectorAll('[data-wait]').forEach(b => b.disabled = false); // 준비가 끝나야 눌린다

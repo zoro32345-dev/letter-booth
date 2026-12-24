@@ -1,5 +1,5 @@
 @font-face{font-family:G;src:url(font/GmarketSansTTFBold.ttf);font-display:swap}
-@font-face{font-family:N;src:url(font/NanumSquareRoundEB.ttf);font-display:block}
+@font-face{font-family:N;src:url(font/NanumSquareRoundEB.ttf);font-display:swap}
 :root{--paper:#fdf3e4;--ink:#4a3a30;--sky:#b9dbe4;--peach:#f6b08e;--sun:#f6d36b;--deep:#d8623f;--line:#ead9c2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -66,3 +66,4 @@ dialog{border:0;border-radius:20px;padding:22px;max-width:420px;background:#fffa
 #logo{display:flex;align-items:center;gap:8px;line-height:1.1;text-decoration:none}#logo span{font-size:21px}#logo small{display:block;font:12px N;color:#8d6f55;margin-top:3px}.lead{margin:-4px 0 0;text-align:center;font-size:16px;color:#8d6f55}
 .plus{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:8px;background:#f3e2c8;font:30px G;color:var(--deep)}.soft2{font:15px N;color:#7a6555;background:linear-gradient(120deg,#d8e6ea,#f3e2d6)}#titles{flex-wrap:wrap;margin-top:6px}#titles .soft{padding:9px 12px;font-size:14px}
 @media(max-width:760px){header{gap:8px;padding:8px 12px}#logo small{display:none}#logo span{font-size:18px}#logo svg{width:32px}#toClass{padding:8px 10px;font-size:13px}}
+#ways{margin-left:auto}#ways button{padding:10px 14px;white-space:nowrap}@media(max-width:760px){#ways{order:-1;flex:1 0 100%;margin:0}#redo{padding:10px}.foot .go{min-width:0;flex:1}}
