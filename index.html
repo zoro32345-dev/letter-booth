@@ -4,7 +4,7 @@
 <title>롤링네컷: 인생네컷 + 롤링페이퍼</title>
 <link rel="icon" href="img/s13.webp"><link rel="preload" as="font" type="font/ttf" href="font/NanumSquareRoundEB.ttf" crossorigin><link rel="modulepreload" href="assets.js"><link rel="modulepreload" href="look.js"><link rel="modulepreload" href="place.js"><link rel="modulepreload" href="api.js"><link rel="stylesheet" href="style.css">
 </head><body class="wait"><p id="wait">사진관 문을 여는 중이에요</p>
-<header><b id="logo"><svg viewBox="0 0 48 40" width="42" height="35" aria-hidden="true"><path d="M9 6h30v28H9z" fill="#fff6df"/><path d="M15 14h13M15 20h18M15 26h9" stroke="#b98f55" stroke-width="2.6" stroke-linecap="round"/><path d="M33 30c-7-4-4-9 0-6 4-3 7 2 0 6z" fill="#d8623f"/><rect x="3" y="2" width="9" height="36" rx="4.5" fill="#e3c48f"/><rect x="36" y="2" width="9" height="36" rx="4.5" fill="#e3c48f"/></svg><span>롤링네컷<small>인생네컷 + 롤링페이퍼</small></span></b><ol id="steps"></ol><a id="toClass" href="class.html">한마디 쓰기 · 선생님</a></header>
+<header><b id="logo"><img src="img/i-scroll.webp" alt=""><span>롤링네컷<small>인생네컷 + 롤링페이퍼</small></span></b><ol id="steps"></ol><a id="toClass" href="class.html"><img class="ic" src="img/i-mail.webp" alt="">한마디 쓰기 · 선생님</a></header>
 <main>
 <section data-s="0">
   <h1>어떤 사진으로 찍을까?</h1><p class="lead">친구들의 한마디로 그려지는 인생네컷 롤링페이퍼</p>
@@ -16,7 +16,7 @@
       <h2>틀</h2><div id="themes" class="grid"></div>
     </div>
   </div>
-  <div class="foot"><button class="ghost" id="demoBtn">카메라 없이 해 보기</button><button class="go" id="camBtn">사진 찍으러 가기</button></div>
+  <div class="foot"><button class="ghost" id="demoBtn"><img class="ic" src="img/i-smile.webp" alt="">카메라 없이 해 보기</button><button class="go" id="camBtn"><img class="ic" src="img/i-booth.webp" alt="">사진 찍으러 가기</button></div>
 </section>
 
 <section data-s="1">
@@ -27,11 +27,11 @@
       <div id="accs" class="grid"></div>
       <div class="seg" id="power" aria-label="필터 세기"></div>
       <p class="tip" id="bgTip" hidden>벽에서 한 걸음 떨어져 밝은 곳에 서면 깔끔해요. 넣은 사진은 이 기기에서만 써요.</p><input type="file" id="bgFile" accept="image/*" hidden>
-      <div class="row" id="accBtns"><button class="soft" id="randBtn">모두 다르게 섞기</button><button class="soft" id="clearAcc">다 빼기</button></div>
+      <div class="row" id="accBtns"><button class="soft" id="randBtn"><img class="ic" src="img/i-mix.webp" alt="">모두 다르게 섞기</button><button class="soft" id="clearAcc"><img class="ic" src="img/i-erase.webp" alt="">다 빼기</button></div>
     </div>
   </div>
   <div id="film"></div>
-  <div class="foot"><button class="ghost" data-back>뒤로</button><div class="seg" id="ways" aria-label="찍는 방법"></div><button class="soft" id="redo" hidden>방금 사진 다시</button><button class="go" id="shootBtn">8번 찍기 시작</button></div>
+  <div class="foot"><button class="ghost" data-back><img class="ic" src="img/i-back.webp" alt="">뒤로</button><div class="seg" id="ways" aria-label="찍는 방법"></div><button class="soft" id="redo" hidden>방금 사진 다시</button><button class="go" id="shootBtn">8번 찍기 시작</button></div>
 </section>
 
 <section data-s="2">
@@ -45,7 +45,7 @@
   <h1>스티커로 꾸며요</h1>
   <div class="two"><div class="card" id="decoWrap"><canvas id="deco"></canvas></div>
   <div class="side"><p class="tip">누르면 붙어요. 끌면 움직이고, 노란 점을 끌면 커지고 돌아가요.</p><div id="stickers" class="grid st"></div>
-  <div class="row"><button class="soft" id="undoSt">하나 지우기</button><button class="soft" id="clearSt">다 지우기</button></div>
+  <div class="row"><button class="soft" id="undoSt"><img class="ic" src="img/i-erase.webp" alt="">하나 지우기</button><button class="soft" id="clearSt">다 지우기</button></div>
   <form id="bubble" class="write"><input id="bubIn" maxlength="10" placeholder="내 말풍선 (10글자)" aria-label="말풍선에 넣을 말" autocomplete="off"><button class="soft">붙이기</button></form>
   <label class="chk"><input type="checkbox" id="plain"> 원래 있던 장식 빼기</label>
     <div id="heroRow"><h2>주인공 리본에 넣을 말</h2><input id="heroIn" maxlength="10" value="오늘의 주인공" autocomplete="off"></div>
@@ -54,7 +54,7 @@
     <h2>위에 넣을 제목</h2>
     <input id="titleIn" maxlength="12" value="우리 반 롤링네컷" autocomplete="off"><div class="row" id="titles"><button class="soft">우리 반 롤링네컷</button><button class="soft">2026 우리 반</button><button class="soft">우리들의 롤링페이퍼</button></div>
 </div></div>
-  <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="toMsg">한마디 쓰러 가기</button></div>
+  <div class="foot"><button class="ghost" data-back><img class="ic" src="img/i-back.webp" alt="">뒤로</button><button class="go" id="toMsg">한마디 쓰러 가기</button></div>
 </section>
 
 <section data-s="4">
@@ -67,7 +67,7 @@
     <button class="soft" id="sample">예시로 채워 보기</button>
     </div><button class="soft" id="moreBtn">내 말도 더 넣기</button>
   </div><ul id="msgs"></ul></div>
-  <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="toDone">글자로 사진 만들기</button></div>
+  <div class="foot"><button class="ghost" data-back><img class="ic" src="img/i-back.webp" alt="">뒤로</button><button class="go" id="toDone">글자로 사진 만들기</button></div>
 </section>
 
 <section data-s="5">
@@ -75,8 +75,8 @@
   <div class="side"><h1>멀리서 보면 우리,<br>가까이 보면 서로의 한마디</h1>
   <p class="tip">사진을 누르면 크게 보여요.</p>
   <div class="seg" id="modes"></div>
-  <button class="go" id="save">사진 저장하기</button><button class="soft" id="print">인쇄하기</button><button class="soft" id="findBtn">숨은 한마디 찾기</button><button class="soft" id="readBtn">한마디 모두 읽기</button><button class="soft" id="replay">글자 다시 날리기</button>
-  <div class="row"><button class="soft" id="oneMore">같은 한마디로 한 장 더</button><button class="soft" id="restart">다음 친구 차례</button></div></div></div>
+  <button class="go" id="save"><img class="ic" src="img/i-save.webp" alt="">사진 저장하기</button><button class="soft" id="print"><img class="ic" src="img/i-print.webp" alt="">인쇄하기</button><button class="soft" id="findBtn"><img class="ic" src="img/i-find.webp" alt="">숨은 한마디 찾기</button><button class="soft" id="readBtn"><img class="ic" src="img/i-open.webp" alt="">한마디 모두 읽기</button><button class="soft" id="replay"><img class="ic" src="img/i-plane.webp" alt="">글자 다시 날리기</button>
+  <div class="row"><button class="soft" id="oneMore">같은 한마디로 한 장 더</button><button class="soft" id="restart"><img class="ic" src="img/i-camera.webp" alt="">다음 친구 차례</button></div></div></div>
 </section>
 </main>
 <div id="zoom"><p id="quest"></p><p id="card"></p><div><img alt="크게 본 사진"></div><button class="go">닫기</button></div>
