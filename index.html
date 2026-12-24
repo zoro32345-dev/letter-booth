@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>글자 인생네컷</title>
-<link rel="icon" href="img/s13.webp"><link rel="preload" as="font" type="font/ttf" href="font/NanumSquareRoundEB.ttf" crossorigin><link rel="modulepreload" href="assets.js"><link rel="stylesheet" href="style.css">
+<title>롤링네컷: 인생네컷 + 롤링페이퍼</title>
+<link rel="icon" href="img/s13.webp"><link rel="preload" as="font" type="font/ttf" href="font/NanumSquareRoundEB.ttf" crossorigin><link rel="modulepreload" href="assets.js"><link rel="modulepreload" href="look.js"><link rel="modulepreload" href="place.js"><link rel="modulepreload" href="api.js"><link rel="stylesheet" href="style.css">
 </head><body class="wait"><p id="wait">사진관 문을 여는 중이에요</p>
-<header><b id="logo">글자 인생네컷</b><ol id="steps"></ol><a id="toClass" href="class.html">친구에게 한마디</a></header>
+<header><b id="logo"><svg viewBox="0 0 48 40" width="42" height="35" aria-hidden="true"><path d="M9 6h30v28H9z" fill="#fff6df"/><path d="M15 14h13M15 20h18M15 26h9" stroke="#b98f55" stroke-width="2.6" stroke-linecap="round"/><path d="M33 30c-7-4-4-9 0-6 4-3 7 2 0 6z" fill="#d8623f"/><rect x="3" y="2" width="9" height="36" rx="4.5" fill="#e3c48f"/><rect x="36" y="2" width="9" height="36" rx="4.5" fill="#e3c48f"/></svg><span>롤링네컷<small>인생네컷 + 롤링페이퍼</small></span></b><ol id="steps"></ol><a id="toClass" href="class.html">한마디 쓰기 · 선생님</a></header>
 <main>
 <section data-s="0">
-  <h1>어떤 사진으로 찍을까?</h1>
+  <h1>어떤 사진으로 찍을까?</h1><p class="lead">친구들의 한마디로 그려지는 인생네컷 롤링페이퍼</p>
   <div class="two">
     <canvas id="framePrev" class="card"></canvas>
     <div class="side">
+      <label class="chk"><input type="checkbox" id="quick"> 빨리 찍기 (기다리는 친구가 많을 때)</label>
       <h2>모양</h2><div id="layouts" class="row"></div>
       <h2>틀</h2><div id="themes" class="grid"></div>
     </div>
@@ -24,7 +25,9 @@
     <div class="side">
       <div class="tabs" id="accTabs"></div>
       <div id="accs" class="grid"></div>
-      <div class="row"><button class="soft" id="randBtn">모두 다르게 섞기</button><button class="soft" id="clearAcc">다 빼기</button></div>
+      <div class="seg" id="power" aria-label="필터 세기"></div>
+      <p class="tip" id="bgTip" hidden>벽에서 한 걸음 떨어져 밝은 곳에 서면 깔끔해요. 넣은 사진은 이 기기에서만 써요.</p><input type="file" id="bgFile" accept="image/*" hidden>
+      <div class="row" id="accBtns"><button class="soft" id="randBtn">모두 다르게 섞기</button><button class="soft" id="clearAcc">다 빼기</button></div>
     </div>
   </div>
   <div id="film"></div>
@@ -34,8 +37,8 @@
 <section data-s="2">
   <h1>마음에 드는 사진을 골라요</h1>
   <div class="two"><canvas id="pickPrev" class="card"></canvas><div class="side"><div id="heroBox"><h2>주인공 사진 1장</h2><div id="heroPicks"></div></div><h2 id="pickH">사진 4장</h2><div id="picks"></div>
-  <h2>사진 색</h2><div id="filters" class="grid"></div></div></div>
-  <div class="foot"><button class="ghost" id="again">다시 찍기</button><button class="go" id="toDeco">꾸미러 가기</button></div>
+  <h2>뒤 배경</h2><div id="places2" class="grid"></div><h2>얼굴이 예쁘게</h2><div id="filters" class="grid"></div><div class="seg" id="power2" aria-label="필터 세기"></div></div></div>
+  <div class="foot"><button class="ghost" id="again">다시 찍기</button><button class="soft" id="skipDeco">꾸미기 건너뛰기</button><button class="go" id="toDeco">꾸미러 가기</button></div>
 </section>
 
 <section data-s="3">
@@ -49,7 +52,7 @@
     <h2>사진 아래에 넣을 말</h2>
     <input id="noteIn" maxlength="24" value="함께해서 고마웠어 ♥" autocomplete="off">
     <h2>위에 넣을 제목</h2>
-    <input id="titleIn" maxlength="12" value="2026 우리 반" autocomplete="off">
+    <input id="titleIn" maxlength="12" value="우리 반 롤링네컷" autocomplete="off"><div class="row" id="titles"><button class="soft">우리 반 롤링네컷</button><button class="soft">2026 우리 반</button><button class="soft">우리들의 롤링페이퍼</button></div>
 </div></div>
   <div class="foot"><button class="ghost" data-back>뒤로</button><button class="go" id="toMsg">한마디 쓰러 가기</button></div>
 </section>
@@ -73,10 +76,11 @@
   <p class="tip">사진을 누르면 크게 보여요.</p>
   <div class="seg" id="modes"></div>
   <button class="go" id="save">사진 저장하기</button><button class="soft" id="print">인쇄하기</button><button class="soft" id="findBtn">숨은 한마디 찾기</button><button class="soft" id="readBtn">한마디 모두 읽기</button><button class="soft" id="replay">글자 다시 날리기</button>
-  <button class="ghost" id="restart">처음부터 다시</button></div></div>
+  <div class="row"><button class="soft" id="oneMore">같은 한마디로 한 장 더</button><button class="soft" id="restart">다음 친구 차례</button></div></div></div>
 </section>
 </main>
-<div id="zoom"><p id="quest"></p><div><img alt="크게 본 사진"></div><button class="go">닫기</button></div>
+<div id="zoom"><p id="quest"></p><p id="card"></p><div><img alt="크게 본 사진"></div><button class="go">닫기</button></div>
+<dialog id="ask2"><p></p><div class="row"><button class="ghost"></button><button class="go"></button></div></dialog>
 <dialog id="read"><h1>나에게 온 한마디</h1><ul id="readL"></ul><form method="dialog"><button class="go">닫기</button></form></dialog>
 <div id="toast" role="status"></div>
 <img id="printImg" alt="">
