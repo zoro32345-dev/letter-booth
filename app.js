@@ -86,6 +86,7 @@ function slotCrop(im, [, , w, h], k, one) { const o = mk(w * k, h * k), c = o.ge
 /* ---------- 글자로 사진 만들기 ---------- */
 // 사진 색은 그대로 두고, 글자는 같은 색을 조금 진하게(어두운 곳은 조금 밝게) 한 무늬로 넣는다. 얼굴 위는 더 옅게.
 let spots = []; function mosaic(o, msgs, fs, at, faces = []) {
+  if (!msgs.length) return o;
   const { width: W, height: H } = o, c = o.getContext('2d'), hi = c.getImageData(0, 0, W, H), b = hi.data;
   for (let i = 0; i < b.length; i += 4) { const l = b[i] * .3 + b[i + 1] * .59 + b[i + 2] * .11; for (let n = 0; n < 3; n++) { const v = b[i + n]; b[i + n] = l > 125 ? v * .77 : v + (255 - v) * .22; } }
   const H2 = mk(W, H); H2.getContext('2d').putImageData(hi, 0, 0);
